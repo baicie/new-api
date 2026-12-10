@@ -114,6 +114,27 @@ func SyncChannelCache(frequency int) {
 	}
 }
 
+// scheduleAllowedIDs 剔除当前时刻不在时间窗内的渠道。
+//
+// 只做过滤、不改 status：时间窗是「此刻不参与选路」，不是「被停用」。
+// 这样管理端仍能看出渠道本身是启用的，也无需任何外部调度到点改库。
+func scheduleAllowedIDs(ids []int, now time.Time) []int {
+	if len(ids) == 0 {
+		return ids
+	}
+	kept := make([]int, 0, len(ids))
+	for _, id := range ids {
+		channel, exists := channelsIDM[id]
+		if !exists {
+			continue
+		}
+		if ChannelScheduleAllows(channel, now) {
+			kept = append(kept, id)
+		}
+	}
+	return kept
+}
+
 func GetRandomSatisfiedChannel(
 	group string,
 	model string,
@@ -128,13 +149,17 @@ func GetRandomSatisfiedChannel(
 	channelSyncLock.RLock()
 	defer channelSyncLock.RUnlock()
 
+	// 时间窗过滤放在候选集入口：渠道在窗口外等于「本轮不存在」，
+	// 后面的优先级/权重计算完全不用感知它。
+	now := time.Now()
+
 	// First, try to find channels with the exact model name.
-	channels, _ := filterCandidateIDs(group2model2channels[group][model], model, filters)
+	channels, _ := filterCandidateIDs(scheduleAllowedIDs(group2model2channels[group][model], now), model, filters)
 
 	// If no channels found, try to find channels with the normalized model name.
 	if len(channels) == 0 {
 		normalizedModel := ratio_setting.RoutingMatchModelName(model)
-		channels, _ = filterCandidateIDs(group2model2channels[group][normalizedModel], model, filters)
+		channels, _ = filterCandidateIDs(scheduleAllowedIDs(group2model2channels[group][normalizedModel], now), model, filters)
 	}
 
 	if len(channels) == 0 {

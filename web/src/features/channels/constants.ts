@@ -484,6 +484,8 @@ export const FIELD_DESCRIPTIONS = {
   MODEL_MAPPING:
     'For this channel, map the model name in client requests to the model name sent upstream.',
   PRIORITY: 'Higher priority channels are selected first',
+  SCHEDULE_WINDOWS:
+    'Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.',
   WEIGHT: 'Used for load balancing. Higher weight = more requests',
   TEST_MODEL: 'Model to use when testing channel connectivity',
   AUTO_BAN: 'Automatically disable channel on repeated failures',

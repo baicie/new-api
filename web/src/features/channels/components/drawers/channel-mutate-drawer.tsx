@@ -2229,6 +2229,27 @@ export function ChannelMutateDrawer({
 
         <FormField
           control={form.control}
+          name='schedule_windows'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('Schedule Windows')}</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder='09:00-12:00,14:00-18:00'
+                  {...field}
+                  value={field.value ?? ''}
+                />
+              </FormControl>
+              <FormDescription>
+                {t(FIELD_DESCRIPTIONS.SCHEDULE_WINDOWS)}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
           name='weight'
           render={({ field }) => (
             <FormItem>

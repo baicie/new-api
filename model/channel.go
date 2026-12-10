@@ -51,6 +51,10 @@ type Channel struct {
 	ParamOverride     *string `json:"param_override" gorm:"type:text"`
 	HeaderOverride    *string `json:"header_override" gorm:"type:text"`
 	Remark            *string `json:"remark" gorm:"type:varchar(255)" validate:"max=255"`
+	// ScheduleWindows 参与选路的时间窗，逗号分隔的 "HH:MM-HH:MM"（支持跨零点）。
+	// 空 = 全时段可用。只影响选路，不改 status：面板上仍显示启用、到点自动恢复，
+	// 不需要外部定时任务。语义见 model/channel_schedule.go。
+	ScheduleWindows *string `json:"schedule_windows" gorm:"type:varchar(255);default:''"`
 	// add after v0.8.5
 	ChannelInfo ChannelInfo `json:"channel_info" gorm:"type:json"`
 
@@ -512,6 +516,14 @@ func BatchDeleteChannels(ids []int) (int64, error) {
 		return 0, err
 	}
 	return deletedCount, nil
+}
+
+// GetScheduleWindows 返回原始时间窗文本，空串表示不限制。
+func (channel *Channel) GetScheduleWindows() string {
+	if channel.ScheduleWindows == nil {
+		return ""
+	}
+	return *channel.ScheduleWindows
 }
 
 func (channel *Channel) GetPriority() int64 {

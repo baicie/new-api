@@ -128,6 +128,22 @@ function isOptionalJsonObject(value: string | undefined): boolean {
   }
 }
 
+// 时间窗格式与服务端 model/channel_schedule.go 的 parseChannelSchedule 一致：
+// 逗号分隔的 "HH:MM-HH:MM"，允许跨零点。前端先拦一遍，避免把错格式发到后端。
+const CHANNEL_SCHEDULE_SEGMENT = /^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/
+
+function isOptionalChannelSchedule(value: string | undefined): boolean {
+  const raw = value?.trim()
+  if (!raw) return true
+  const segments = raw.split(',').map((item) => item.trim())
+  if (segments.some((item) => item === '')) return false
+  return segments.every((item) => {
+    if (!CHANNEL_SCHEDULE_SEGMENT.test(item)) return false
+    const [start, end] = item.split('-')
+    return start !== end
+  })
+}
+
 function isOptionalModelMapping(value: string | undefined): boolean {
   try {
     const parsed = parseOptionalJson(value)
@@ -221,6 +237,10 @@ export const channelFormSchema = z
         'Model mapping must be a JSON object with string values'
       ),
     priority: z.number().optional(),
+    schedule_windows: z
+      .string()
+      .optional()
+      .refine(isOptionalChannelSchedule, 'Use HH:MM-HH:MM segments separated by commas'),
     weight: z.number().optional(),
     test_model: z.string().optional(),
     auto_ban: z.number().optional(),
@@ -442,6 +462,7 @@ export const CHANNEL_FORM_DEFAULT_VALUES: ChannelFormValues = {
   group: ['default'],
   model_mapping: '',
   priority: 0,
+  schedule_windows: '',
   weight: 0,
   test_model: '',
   auto_ban: 1,
@@ -617,6 +638,7 @@ export function transformChannelToFormDefaults(
     group: parseGroups(channel.group || 'default'),
     model_mapping: channel.model_mapping || '',
     priority: channel.priority || 0,
+    schedule_windows: channel.schedule_windows || '',
     weight: channel.weight || 0,
     test_model: channel.test_model || '',
     auto_ban: channel.auto_ban ?? 1,
@@ -885,6 +907,7 @@ export function transformFormDataToCreatePayload(formData: ChannelFormValues): {
     group: formatGroups(formData.group),
     model_mapping: formData.model_mapping || null,
     priority: formData.priority || null,
+    schedule_windows: formData.schedule_windows || null,
     weight: formData.weight || null,
     test_model: formData.test_model || null,
     auto_ban: formData.auto_ban ?? 1,
@@ -933,6 +956,7 @@ export function transformFormDataToUpdatePayload(
     group: formatGroups(formData.group),
     model_mapping: formData.model_mapping || null,
     priority: formData.priority ?? 0,
+    schedule_windows: formData.schedule_windows || null,
     weight: formData.weight ?? 0,
     test_model: formData.test_model || null,
     auto_ban: formData.auto_ban ?? 1,

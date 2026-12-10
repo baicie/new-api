@@ -535,6 +535,11 @@ func validateChannel(channel *model.Channel, isAdd bool) error {
 	if err := channel.ValidateSettings(); err != nil {
 		return common.NewMessage("Invalid channel settings format: {{error}}", map[string]any{"error": err.Error()})
 	}
+	// 时间窗格式在保存前拦住：写错的窗口会让渠道整天不参与选路，
+	// 而选路侧对非法配置是「一律放行」，两边不校验会互相掩盖。
+	if err := model.ValidateChannelSchedule(channel.GetScheduleWindows()); err != nil {
+		return common.NewMessage("Invalid channel schedule windows: {{error}}", map[string]any{"error": err.Error()})
+	}
 	if channel.Type == constant.ChannelTypeTaskPlugin {
 		pluginKey := strings.TrimSpace(channel.GetSetting().TaskPluginKey)
 		if pluginKey == "" {
