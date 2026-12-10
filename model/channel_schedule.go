@@ -175,8 +175,8 @@ func containsDay(days []int, day int) bool {
 // 否则「工作日 18:00-24:00」这类写法会在周一凌晨误判。
 func withinWindows(now time.Time, windows []scheduleWindow) bool {
 	minute := now.Hour()*60 + now.Minute()
-	isoToday := isoWeekday(now)
-	isoYesterday := isoWeekday(now.AddDate(0, 0, -1))
+	isoToday := effectiveWeekday(now)
+	isoYesterday := effectiveWeekday(now.AddDate(0, 0, -1))
 	for _, window := range windows {
 		if window.start < window.end {
 			if containsDay(window.days, isoToday) && minute >= window.start && minute < window.end {
@@ -192,6 +192,29 @@ func withinWindows(now time.Time, windows []scheduleWindow) bool {
 		}
 	}
 	return false
+}
+
+// effectiveWeekday 返回 now 在「工作日常规」下的 ISO 星期（1=周一 … 7=周日）。
+//
+// 与 isoWeekday 的区别是它把法定节假日与调休上班算进去：
+//   - 放假日一律返回 7（按周末处理），这样「工作日」窗口在假期自动不生效；
+//   - 调休上班日一律返回 1（按工作日处理），周末补班那天窗口照常生效。
+//
+// 节假日快照未加载（拉取失败或首次启动尚未完成）时退回纯星期判断，
+// 这是有意的降级：宁可少认几个节假日，也不要让时间窗整体失效。
+func effectiveWeekday(now time.Time) int {
+	date := now.Format("2006-01-02")
+	holidayLock.RLock()
+	_, isOffDay := holidayOffDays[date]
+	_, isWorkday := holidayWorkdays[date]
+	holidayLock.RUnlock()
+	switch {
+	case isWorkday:
+		return 1
+	case isOffDay:
+		return 7
+	}
+	return isoWeekday(now)
 }
 
 // isoWeekday 返回 ISO 星期（1=周一 … 7=周日），与 time.Weekday 的周日=0 对齐换算。

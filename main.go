@@ -104,6 +104,9 @@ func main() {
 
 		go model.SyncChannelCache(common.SyncFrequency)
 	}
+	// 节假日日历：渠道时间窗要靠它区分「工作日高峰」与「节假日全闲时」。
+	// 内部按周刷新，启动时先拉一次；拉不到就降级成纯星期判断。
+	model.StartHolidayRefresh()
 	wsmanager.StartSubscriber(context.Background())
 
 	// Warm pricing after channel cache initialization so Advanced Custom

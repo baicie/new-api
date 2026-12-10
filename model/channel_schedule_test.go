@@ -170,3 +170,51 @@ func TestDeepSeekOffPeakPreset(t *testing.T) {
 		assert.Equal(t, tc.want, got, "%s %s", tc.at, tc.note)
 	}
 }
+
+// TestEffectiveWeekdayWithHolidays 放假日按周日、调休上班日按周一处理。
+func TestEffectiveWeekdayWithHolidays(t *testing.T) {
+	defer SetHolidaySnapshotForTest(nil, nil)
+	// 2026-10-01 是周四且为国庆；2026-10-10 是周六但调休上班。
+	SetHolidaySnapshotForTest(
+		map[string]string{"2026-10-01": "国庆节"},
+		map[string]string{"2026-10-10": "国庆节"},
+	)
+
+	assert.Equal(t, 7, effectiveWeekday(atClock(t, "2026-10-01", "10:00")),
+		"放假日应按周日处理")
+	assert.Equal(t, 1, effectiveWeekday(atClock(t, "2026-10-10", "10:00")),
+		"调休上班日应按周一处理")
+	assert.Equal(t, 4, effectiveWeekday(atClock(t, "2026-10-08", "10:00")),
+		"普通周四不受影响")
+}
+
+// TestScheduleRespectsHolidays 工作日窗口在节假日不生效、调休日生效。
+func TestScheduleRespectsHolidays(t *testing.T) {
+	defer SetHolidaySnapshotForTest(nil, nil)
+	SetHolidaySnapshotForTest(
+		map[string]string{"2026-10-01": "国庆节"},
+		map[string]string{"2026-10-10": "国庆节"},
+	)
+	workdayOnly := "1-5:09:00-12:00"
+	windows, err := parseChannelSchedule(workdayOnly)
+	require.NoError(t, err)
+
+	assert.False(t, withinWindows(atClock(t, "2026-10-01", "10:00"), windows),
+		"国庆（周四）属节假日，工作日窗口不应命中")
+	assert.True(t, withinWindows(atClock(t, "2026-10-10", "10:00"), windows),
+		"调休上班日（周六）应按工作日命中")
+	assert.True(t, withinWindows(atClock(t, "2026-10-08", "10:00"), windows),
+		"普通周四照常命中")
+}
+
+// TestHolidaySnapshotIsolation 快照读写不共享底层 map，避免调用方改到缓存。
+func TestHolidaySnapshotIsolation(t *testing.T) {
+	defer SetHolidaySnapshotForTest(nil, nil)
+	SetHolidaySnapshotForTest(map[string]string{"2026-01-01": "元旦"}, nil)
+
+	offDays, _, _ := HolidaySnapshot()
+	offDays["2026-01-02"] = "被外部写入"
+
+	again, _, _ := HolidaySnapshot()
+	assert.NotContains(t, again, "2026-01-02", "快照返回的副本不应影响缓存")
+}
