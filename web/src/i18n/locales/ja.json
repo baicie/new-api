@@ -7376,5 +7376,9 @@
     "Zoom": "ズーム"
   },
   "Schedule Windows": "時間帯",
-  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "この時間帯のみ本チャネルへルーティングします（例: 09:00-12:00,14:00-18:00）。空欄は常時。チャネルの有効状態は変わりません。"
+  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "この時間帯のみ本チャネルへルーティングします。形式：[曜日:]HH:MM-HH:MM をカンマ区切り、曜日は 1-7（1=月）、24:00 は当日終了。空欄は常時。チャネルの有効状態は変わりません。",
+  "Always (no restriction)": "常時（制限なし）",
+  "DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)": "DeepSeek オフピークのみ（平日 09-12 / 14-18 以外＋週末）",
+  "Night only (19:00-09:00)": "夜間のみ（19:00-09:00）",
+  "Custom": "カスタム"
 }

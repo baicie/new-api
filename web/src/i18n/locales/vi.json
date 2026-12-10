@@ -7376,5 +7376,9 @@
     "Zoom": "Zoom"
   },
   "Schedule Windows": "Khung giờ",
-  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Chỉ định tuyến tới kênh này trong các khung giờ, ví dụ 09:00-12:00,14:00-18:00. Để trống nghĩa là luôn luôn. Không thay đổi trạng thái kênh."
+  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Chỉ định tuyến tới kênh này trong các khung giờ. Định dạng: [thứ:]HH:MM-HH:MM, phân cách bằng dấu phẩy; thứ 1-7 (1=Thứ Hai), 24:00 là hết ngày. Để trống nghĩa là luôn luôn. Không thay đổi trạng thái kênh.",
+  "Always (no restriction)": "Luôn luôn (không giới hạn)",
+  "DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)": "Chỉ giờ thấp điểm DeepSeek (ngày thường ngoài 09-12 / 14-18, cộng cuối tuần)",
+  "Night only (19:00-09:00)": "Chỉ ban đêm (19:00-09:00)",
+  "Custom": "Tùy chỉnh"
 }

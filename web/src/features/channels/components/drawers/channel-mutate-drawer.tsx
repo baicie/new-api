@@ -145,6 +145,7 @@ import {
   CHANNEL_TYPE_OPTIONS,
   CHANNEL_TYPE_TASK_PLUGIN,
   CHANNEL_TYPE_VLLM,
+  CHANNEL_SCHEDULE_PRESETS,
   CHANNEL_TYPE_SGLANG,
   CHANNEL_TYPE_WARNINGS,
   ERROR_MESSAGES,
@@ -2231,15 +2232,48 @@ export function ChannelMutateDrawer({
           control={form.control}
           name='schedule_windows'
           render={({ field }) => (
-            <FormItem>
+            <FormItem className='sm:col-span-2'>
               <FormLabel>{t('Schedule Windows')}</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder='09:00-12:00,14:00-18:00'
-                  {...field}
-                  value={field.value ?? ''}
-                />
-              </FormControl>
+              <div className='flex flex-col gap-2 sm:flex-row'>
+                <Select
+                  value={
+                    CHANNEL_SCHEDULE_PRESETS.some(
+                      (preset) => preset.value === (field.value ?? '')
+                    )
+                      ? (field.value ?? '')
+                      : 'custom'
+                  }
+                  onValueChange={(value) => {
+                    if (value !== 'custom') {
+                      field.onChange(value)
+                    }
+                  }}
+                >
+                  <FormControl>
+                    <SelectTrigger className='sm:w-72'>
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent alignItemWithTrigger={false}>
+                    <SelectGroup>
+                      {CHANNEL_SCHEDULE_PRESETS.map((preset) => (
+                        <SelectItem key={preset.value || 'always'} value={preset.value}>
+                          {t(preset.label)}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value='custom'>{t('Custom')}</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+                <FormControl>
+                  <Input
+                    className='flex-1'
+                    placeholder='1-5:09:00-12:00,6-7:00:00-24:00'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+              </div>
               <FormDescription>
                 {t(FIELD_DESCRIPTIONS.SCHEDULE_WINDOWS)}
               </FormDescription>

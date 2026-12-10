@@ -7376,5 +7376,9 @@
     "Zoom": "Zoom"
   },
   "Schedule Windows": "Schedule Windows",
-  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status."
+  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Only route to this channel inside these windows. Format: [weekday:]HH:MM-HH:MM, comma separated; weekday is 1-7 (1=Mon), 24:00 means end of day. Empty means always. It does not change channel status.",
+  "Always (no restriction)": "Always (no restriction)",
+  "DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)": "DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)",
+  "Night only (19:00-09:00)": "Night only (19:00-09:00)",
+  "Custom": "Custom"
 }

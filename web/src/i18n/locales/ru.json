@@ -7376,5 +7376,9 @@
     "Zoom": "Zoom"
   },
   "Schedule Windows": "Временные окна",
-  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Маршрутизировать в этот канал только в указанные окна, например 09:00-12:00,14:00-18:00. Пусто — всегда. Не меняет статус канала."
+  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Маршрутизировать в этот канал только в указанные окна. Формат: [день:]HH:MM-HH:MM через запятую; день 1-7 (1=пн), 24:00 — конец дня. Пусто — всегда. Не меняет статус канала.",
+  "Always (no restriction)": "Всегда (без ограничений)",
+  "DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)": "Только непиковые часы DeepSeek (будни вне 09-12 / 14-18, плюс выходные)",
+  "Night only (19:00-09:00)": "Только ночью (19:00-09:00)",
+  "Custom": "Своё"
 }

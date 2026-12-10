@@ -7376,5 +7376,9 @@
     "Zoom": "缩放"
   },
   "Schedule Windows": "时间窗",
-  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "仅在这些时段内把请求路由到本渠道，例如 09:00-12:00,14:00-18:00。留空表示不限。该设置不改变渠道启用状态。"
+  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "仅在这些时段内把请求路由到本渠道。格式：[星期:]HH:MM-HH:MM，逗号分隔；星期为 1-7（1=周一），24:00 表示当天结束。留空表示不限。该设置不改变渠道启用状态。",
+  "Always (no restriction)": "始终（不限制）",
+  "DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)": "仅 DeepSeek 闲时（工作日 09-12 / 14-18 之外，加周末）",
+  "Night only (19:00-09:00)": "仅夜间（19:00-09:00）",
+  "Custom": "自定义"
 }

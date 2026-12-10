@@ -7376,5 +7376,9 @@
     "Zoom": "Zoom"
   },
   "Schedule Windows": "Plages horaires",
-  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Router vers ce canal uniquement dans ces plages, par ex. 09:00-12:00,14:00-18:00. Vide signifie toujours. Ne change pas l'état du canal."
+  "Only route to this channel inside these windows, e.g. 09:00-12:00,14:00-18:00. Empty means always. It does not change channel status.": "Router vers ce canal uniquement dans ces plages. Format : [jour:]HH:MM-HH:MM, séparé par des virgules ; jour de 1 à 7 (1=lun), 24:00 = fin de journée. Vide signifie toujours. Ne change pas l'état du canal.",
+  "Always (no restriction)": "Toujours (sans restriction)",
+  "DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)": "Heures creuses DeepSeek uniquement (jours ouvrés hors 09-12 / 14-18, plus week-ends)",
+  "Night only (19:00-09:00)": "Nuit uniquement (19:00-09:00)",
+  "Custom": "Personnalisé"
 }

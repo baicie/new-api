@@ -473,6 +473,24 @@ export const FIELD_PLACEHOLDERS = {
   STATUS_CODE_MAPPING: '{"400": "500"}',
 } as const
 
+// 渠道时间窗预设。表达式与服务端 model/channel_schedule.go 的
+// SchedulePresetDeepSeekOffPeak 保持一致，改一处必须同步另一处。
+export const CHANNEL_SCHEDULE_PRESETS = [
+  {
+    value: '',
+    label: 'Always (no restriction)',
+  },
+  {
+    value:
+      '1-5:00:00-09:00,1-5:12:00-14:00,1-5:18:00-24:00,6-7:00:00-24:00',
+    label: 'DeepSeek off-peak only (weekdays outside 09-12 / 14-18, plus weekends)',
+  },
+  {
+    value: '19:00-09:00',
+    label: 'Night only (19:00-09:00)',
+  },
+] as const
+
 export const FIELD_DESCRIPTIONS = {
   NAME: 'Friendly name to identify this channel',
   TYPE: 'Provider type (OpenAI, Anthropic, etc.)',

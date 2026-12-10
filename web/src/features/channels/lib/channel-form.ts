@@ -129,8 +129,10 @@ function isOptionalJsonObject(value: string | undefined): boolean {
 }
 
 // 时间窗格式与服务端 model/channel_schedule.go 的 parseChannelSchedule 一致：
-// 逗号分隔的 "HH:MM-HH:MM"，允许跨零点。前端先拦一遍，避免把错格式发到后端。
-const CHANNEL_SCHEDULE_SEGMENT = /^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/
+// 逗号分隔的 `[星期:]HH:MM-HH:MM`。星期是 1-7（1=周一）或 "1-5" 这样的范围，
+// 时间接受 24:00 表示当天结束，起止不同。前端先拦一遍，避免把错格式发到后端。
+const CHANNEL_SCHEDULE_SEGMENT =
+  /^(?:(\d{1,2}(?:-\d{1,2})?):)?((?:[01]\d|2[0-3]):[0-5]\d|24:00)-((?:[01]\d|2[0-3]):[0-5]\d|24:00)$/
 
 function isOptionalChannelSchedule(value: string | undefined): boolean {
   const raw = value?.trim()
@@ -138,9 +140,17 @@ function isOptionalChannelSchedule(value: string | undefined): boolean {
   const segments = raw.split(',').map((item) => item.trim())
   if (segments.some((item) => item === '')) return false
   return segments.every((item) => {
-    if (!CHANNEL_SCHEDULE_SEGMENT.test(item)) return false
-    const [start, end] = item.split('-')
-    return start !== end
+    const matched = CHANNEL_SCHEDULE_SEGMENT.exec(item)
+    if (!matched) return false
+    const [, days, start, end] = matched
+    if (start === end) return false
+    if (!days) return true
+    // 星期段：单值或 from-to，且都落在 1-7、from <= to
+    const [from, to = from] = days.split('-')
+    const low = Number(from)
+    const high = Number(to)
+    if (low < 1 || low > 7 || high < 1 || high > 7) return false
+    return low <= high
   })
 }
 
