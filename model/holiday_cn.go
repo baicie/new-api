@@ -192,3 +192,28 @@ func SetHolidaySnapshotForTest(offDays, workdays map[string]string) {
 	holidayOffDays, holidayWorkdays = offDays, workdays
 	holidayLoadedAt = time.Now()
 }
+
+// HolidayStatus 返回供健康检查使用的摘要。健康检查只关心「有没有数据」与
+// 「多久没更新了」——过期的节假日日历不会报错，只会让判断静默退回按星期，
+// 所以必须能被外部观测到。
+func HolidayStatus() map[string]any {
+	holidayLock.RLock()
+	loadedAt := holidayLoadedAt
+	offDays := len(holidayOffDays)
+	workdays := len(holidayWorkdays)
+	holidayLock.RUnlock()
+	status := map[string]any{
+		"off_days":      offDays,
+		"workdays":      workdays,
+		"refresh_hours": int(HolidayRefreshInterval.Hours()),
+	}
+	if loadedAt.IsZero() {
+		status["loaded"] = false
+		status["age_hours"] = nil
+		return status
+	}
+	status["loaded"] = true
+	status["loaded_at"] = loadedAt.Format(time.RFC3339)
+	status["age_hours"] = int(time.Since(loadedAt).Hours())
+	return status
+}
