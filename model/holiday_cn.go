@@ -28,15 +28,24 @@ import (
 // 空缓存会让所有节假日判断退化成「只看星期」，反而比不判断更糟。
 
 const (
-	// holidayCNURLTemplate 按年份取数据；%d 是四位年份。
-	holidayCNURLTemplate = "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/%d.json"
 	// HolidayRefreshInterval 刷新间隔，7 天。
 	HolidayRefreshInterval = 7 * 24 * time.Hour
-	// holidayFetchTimeout 单次拉取超时。
-	holidayFetchTimeout = 20 * time.Second
+	// holidayFetchTimeout 单个源的单次拉取超时。
+	holidayFetchTimeout = 15 * time.Second
 	// holidayCoverYears 需要预取的年份数（今年与明年）。
 	holidayCoverYears = 2
 )
+
+// holidayCNURLs 按优先级排列的数据源模板，%d 是四位年份。
+//
+// 直连 GitHub 在国内机器上极不稳定（实测三次里两次 TLS 握手超时），
+// 所以把 CDN 镜像排前面：jsDelivr 走自己的 CDN，ghfast 是 GitHub 代理。
+// 直连留作最后兜底——镜像都可能被墙或下线，直连至少还有机会。
+var holidayCNURLs = []string{
+	"https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/%d.json",
+	"https://ghfast.top/https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/%d.json",
+	"https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/%d.json",
+}
 
 // holidayCNEntry 数据源里的一天。
 type holidayCNEntry struct {
@@ -98,13 +107,25 @@ func RefreshHolidays() error {
 	return nil
 }
 
-// fetchHolidayYear 取某一年的数据。
+// fetchHolidayYear 依次尝试各数据源，第一个成功的即返回。
 func fetchHolidayYear(year int) (holidayCNYear, error) {
+	var lastErr error
+	for _, template := range holidayCNURLs {
+		payload, err := fetchHolidayFrom(fmt.Sprintf(template, year))
+		if err == nil {
+			return payload, nil
+		}
+		lastErr = err
+	}
+	return holidayCNYear{}, lastErr
+}
+
+// fetchHolidayFrom 从单个地址取一年的数据。
+func fetchHolidayFrom(url string) (holidayCNYear, error) {
 	var payload holidayCNYear
 	ctx, cancel := context.WithTimeout(context.Background(), holidayFetchTimeout)
 	defer cancel()
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet,
-		fmt.Sprintf(holidayCNURLTemplate, year), nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return payload, err
 	}
@@ -123,6 +144,9 @@ func fetchHolidayYear(year int) (holidayCNYear, error) {
 	}
 	if err := common.Unmarshal(body, &payload); err != nil {
 		return payload, err
+	}
+	if len(payload.Days) == 0 {
+		return payload, fmt.Errorf("数据为空")
 	}
 	return payload, nil
 }
